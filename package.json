@@ -1,0 +1,38 @@
+{
+  "name": "evaluasi-pelatihan",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3007",
+    "build": "next build",
+    "build:cf": "prisma generate && opennextjs-cloudflare build",
+    "deploy:cf": "prisma generate && opennextjs-cloudflare build && wrangler deploy",
+    "start": "next start -p 3007",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "db:generate": "prisma generate",
+    "db:push": "prisma db push"
+  },
+  "dependencies": {
+    "@headlessui/react": "^2.2.10",
+    "@opennextjs/cloudflare": "^1.21.0",
+    "@prisma/client": "^6.6.0",
+    "lucide-react": "^0.511.0",
+    "next": "^15.3.2",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261211.1",
+    "@tailwindcss/postcss": "^4.1.6",
+    "@types/node": "^22.15.17",
+    "@types/react": "^19.1.4",
+    "@types/react-dom": "^19.1.4",
+    "prisma": "^6.6.0",
+    "tailwindcss": "^4.1.6",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "wrangler": "^4.173.1"
+  }
+}
