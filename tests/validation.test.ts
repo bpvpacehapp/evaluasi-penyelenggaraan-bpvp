@@ -115,22 +115,26 @@ const SAMPLE_PROGRAM: EvaluasiProgramItem = {
   ],
 };
 
-test("computeEvaluasiWindow opens H+1 through H+N after tglSelesaiPelatihan", () => {
-  const before = computeEvaluasiWindow("2026-04-20", 5, "2026-04-20");
+test("computeEvaluasiWindow opens H-before through H+after around tglSelesaiPelatihan", () => {
+  const before = computeEvaluasiWindow("2026-04-20", 5, "2026-04-14", 5);
   assert.equal(before.statusEvaluasi, "BELUM_SELESAI");
   assert.equal(before.isEvaluasiAktif, false);
-  assert.equal(before.evaluasiMulai, "2026-04-21");
+  assert.equal(before.evaluasiMulai, "2026-04-15");
   assert.equal(before.evaluasiAkhir, "2026-04-25");
 
-  const day1 = computeEvaluasiWindow("2026-04-20", 5, "2026-04-21");
-  assert.equal(day1.statusEvaluasi, "DIBUKA");
-  assert.equal(day1.isEvaluasiAktif, true);
+  const startDay = computeEvaluasiWindow("2026-04-20", 5, "2026-04-15", 5);
+  assert.equal(startDay.statusEvaluasi, "DIBUKA");
+  assert.equal(startDay.isEvaluasiAktif, true);
 
-  const day5 = computeEvaluasiWindow("2026-04-20", 5, "2026-04-25");
-  assert.equal(day5.statusEvaluasi, "DIBUKA");
-  assert.equal(day5.isEvaluasiAktif, true);
+  const finishDay = computeEvaluasiWindow("2026-04-20", 5, "2026-04-20", 5);
+  assert.equal(finishDay.statusEvaluasi, "DIBUKA");
+  assert.equal(finishDay.isEvaluasiAktif, true);
 
-  const after = computeEvaluasiWindow("2026-04-20", 5, "2026-04-26");
+  const endDay = computeEvaluasiWindow("2026-04-20", 5, "2026-04-25", 5);
+  assert.equal(endDay.statusEvaluasi, "DIBUKA");
+  assert.equal(endDay.isEvaluasiAktif, true);
+
+  const after = computeEvaluasiWindow("2026-04-20", 5, "2026-04-26", 5);
   assert.equal(after.statusEvaluasi, "DITUTUP");
   assert.equal(after.isEvaluasiAktif, false);
 });

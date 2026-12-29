@@ -80,6 +80,8 @@ export interface EvaluasiProgramItem {
 }
 
 export interface EvaluasiConfigPayload {
+  isFormAktif: boolean;
+  durasiHariSebelumSelesai: number;
   durasiHariSetelahSelesai: number;
   activePakets: EvaluasiPaketSoalItem[];
   programs: EvaluasiProgramItem[];

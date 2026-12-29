@@ -81,11 +81,11 @@ export function SectionQuestionsStep({
   return (
     <div className="space-y-5">
       <div className="border-b border-slate-200 pb-3">
-        <h2 className="text-base font-bold text-slate-900 sm:text-lg">
+        <h2 className="text-base font-semibold text-slate-900">
           {title}
         </h2>
         {subtitle && (
-          <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:text-sm">
+          <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
             {subtitle}
           </p>
         )}
@@ -96,7 +96,7 @@ export function SectionQuestionsStep({
           Tidak ada pertanyaan pada bagian ini.
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-5">
           {questions.map((q, idx) => {
             const val = getAnswerFor(q.id);
             const err = errors[q.id];
@@ -107,21 +107,21 @@ export function SectionQuestionsStep({
                 id={`q-card-${q.id}`}
                 className={`rounded-2xl border p-4 transition sm:p-5 ${
                   err
-                    ? "border-red-300 bg-red-50/40"
+                    ? "border-red-400 bg-white"
                     : "border-slate-200 bg-white"
                 }`}
               >
                 <div className="mb-3 flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
-                    <div className="text-sm leading-relaxed font-medium whitespace-pre-line text-slate-900">
-                      <span className="mr-1.5 text-slate-500">{idx + 1}.</span>
+                    <div className="text-sm leading-relaxed font-medium whitespace-pre-line text-slate-800">
+                      <span className="mr-1 text-slate-700">{idx + 1}.</span>
                       {q.pertanyaan}
                       {q.isRequired && (
                         <span className="ml-1 text-red-600">*</span>
                       )}
                     </div>
                     {q.panduanJawaban && (
-                      <p className="mt-1 text-xs whitespace-pre-line text-slate-500">
+                      <p className="mt-1 text-xs whitespace-pre-line text-slate-600">
                         {q.panduanJawaban}
                       </p>
                     )}
@@ -159,10 +159,12 @@ export function SectionQuestionsStep({
                       return (
                         <label
                           key={opt.id}
-                          className={`flex cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-2.5 text-sm transition ${
+                          className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-3 text-sm font-normal transition ${
                             checked
-                              ? "border-blue-500 bg-blue-50/70 text-slate-900"
-                              : "border-slate-200 bg-white text-slate-800 hover:bg-slate-50"
+                              ? "border-blue-600 bg-blue-50 text-blue-900 ring-2 ring-blue-100"
+                              : err
+                                ? "border-red-400 bg-white text-slate-800 hover:bg-slate-50"
+                                : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
                           }`}
                         >
                           <input
@@ -176,24 +178,22 @@ export function SectionQuestionsStep({
                                 otherText: "",
                               })
                             }
-                            className="mt-0.5 h-4 w-4 shrink-0 accent-blue-700"
+                            className="h-4 w-4 shrink-0 border-slate-300 text-blue-700 focus:ring-blue-600"
                           />
-                          <span className="font-normal leading-snug">
-                            {opt.label}
-                          </span>
+                          <span className="leading-snug">{opt.label}</span>
                         </label>
                       );
                     })}
 
                     {q.allowOther && (
                       <div
-                        className={`rounded-xl border px-3.5 py-2.5 transition ${
+                        className={`rounded-xl border px-3.5 py-3 transition ${
                           val.selectedOptionIds[0] === "__OTHER__"
-                            ? "border-blue-500 bg-blue-50/70"
-                            : "border-slate-200 bg-white hover:bg-slate-50"
+                            ? "border-blue-600 bg-blue-50 text-blue-900 ring-2 ring-blue-100"
+                            : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
                         }`}
                       >
-                        <label className="flex cursor-pointer items-center gap-3 text-sm text-slate-800">
+                        <label className="flex cursor-pointer items-center gap-2.5 text-sm font-normal text-slate-800">
                           <input
                             type="radio"
                             name={`mc-${q.id}`}
@@ -204,9 +204,9 @@ export function SectionQuestionsStep({
                                 selectedOptionIds: ["__OTHER__"],
                               })
                             }
-                            className="h-4 w-4 shrink-0 accent-blue-700"
+                            className="h-4 w-4 shrink-0 border-slate-300 text-blue-700 focus:ring-blue-600"
                           />
-                          <span className="font-normal">Lainnya:</span>
+                          <span>Lainnya (sebutkan):</span>
                         </label>
                         {val.selectedOptionIds[0] === "__OTHER__" && (
                           <input
@@ -220,7 +220,7 @@ export function SectionQuestionsStep({
                               })
                             }
                             placeholder="Tuliskan jawaban lainnya..."
-                            className="mt-2.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                            className="mt-2.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-normal text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                           />
                         )}
                       </div>
@@ -235,10 +235,12 @@ export function SectionQuestionsStep({
                       return (
                         <label
                           key={opt.id}
-                          className={`flex cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-2.5 text-sm transition ${
+                          className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-3 text-sm font-normal transition ${
                             checked
-                              ? "border-blue-500 bg-blue-50/70 text-slate-900"
-                              : "border-slate-200 bg-white text-slate-800 hover:bg-slate-50"
+                              ? "border-blue-600 bg-blue-50 text-blue-900 ring-2 ring-blue-100"
+                              : err
+                                ? "border-red-400 bg-white text-slate-800 hover:bg-slate-50"
+                                : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
                           }`}
                         >
                           <input
@@ -255,24 +257,22 @@ export function SectionQuestionsStep({
                                 selectedOptionIds: nextIds,
                               });
                             }}
-                            className="mt-0.5 h-4 w-4 shrink-0 rounded accent-blue-700"
+                            className="h-4 w-4 shrink-0 rounded border-slate-300 text-blue-700 focus:ring-blue-600"
                           />
-                          <span className="font-normal leading-snug">
-                            {opt.label}
-                          </span>
+                          <span className="leading-snug">{opt.label}</span>
                         </label>
                       );
                     })}
 
                     {q.allowOther && (
                       <div
-                        className={`rounded-xl border px-3.5 py-2.5 transition ${
+                        className={`rounded-xl border px-3.5 py-3 transition ${
                           val.selectedOptionIds.includes("__OTHER__")
-                            ? "border-blue-500 bg-blue-50/70"
-                            : "border-slate-200 bg-white hover:bg-slate-50"
+                            ? "border-blue-600 bg-blue-50 text-blue-900 ring-2 ring-blue-100"
+                            : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
                         }`}
                       >
-                        <label className="flex cursor-pointer items-center gap-3 text-sm text-slate-800">
+                        <label className="flex cursor-pointer items-center gap-2.5 text-sm font-normal text-slate-800">
                           <input
                             type="checkbox"
                             checked={val.selectedOptionIds.includes("__OTHER__")}
@@ -290,9 +290,9 @@ export function SectionQuestionsStep({
                                 otherText: hasOther ? "" : val.otherText,
                               });
                             }}
-                            className="h-4 w-4 shrink-0 rounded accent-blue-700"
+                            className="h-4 w-4 shrink-0 rounded border-slate-300 text-blue-700 focus:ring-blue-600"
                           />
-                          <span className="font-normal">Lainnya:</span>
+                          <span>Lainnya (sebutkan):</span>
                         </label>
                         {val.selectedOptionIds.includes("__OTHER__") && (
                           <input
@@ -305,7 +305,7 @@ export function SectionQuestionsStep({
                               })
                             }
                             placeholder="Tuliskan jawaban lainnya..."
-                            className="mt-2.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                            className="mt-2.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-normal text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                           />
                         )}
                       </div>
@@ -314,15 +314,23 @@ export function SectionQuestionsStep({
                 )}
 
                 {q.tipe === "LINEAR_SCALE" && (
-                  <div className="space-y-2.5 pt-1">
+                  <div
+                    className={`rounded-xl border px-2 py-3.5 sm:px-4 sm:py-4 ${
+                      err
+                        ? "border-red-400 bg-white"
+                        : "border-slate-200 bg-slate-50/50"
+                    }`}
+                  >
                     {(q.scaleMinLabel || q.scaleMaxLabel) && (
-                      <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
+                      <div className="mb-3 flex items-center justify-between gap-4 text-[11px] font-medium text-slate-700 sm:text-xs">
                         <span>{q.scaleMinLabel}</span>
                         <span className="text-right">{q.scaleMaxLabel}</span>
                       </div>
                     )}
                     <div
-                      className="grid gap-1 sm:gap-2"
+                      role="radiogroup"
+                      aria-label={q.pertanyaan}
+                      className="grid gap-0.5 sm:gap-2"
                       style={{
                         gridTemplateColumns: `repeat(${Math.max(
                           q.options.length,
@@ -334,38 +342,46 @@ export function SectionQuestionsStep({
                         const checked = val.selectedOptionIds[0] === opt.id;
                         const optLabel = opt.label.trim() || String(optIdx + 1);
                         return (
-                          <button
+                          <label
                             key={opt.id}
-                            type="button"
-                            onClick={() =>
-                              upsertAnswer({
-                                ...val,
-                                selectedOptionIds: [opt.id],
-                              })
-                            }
-                            className="group flex flex-col items-center gap-1.5 rounded-lg py-1.5 transition hover:bg-slate-50 focus:outline-none"
+                            className="group flex cursor-pointer select-none flex-col items-center gap-1.5 py-0.5"
                           >
                             <span
-                              className={`flex h-7 w-7 items-center justify-center rounded-full border-2 transition sm:h-8 sm:w-8 ${
-                                checked
-                                  ? "border-blue-700 bg-blue-700"
-                                  : "border-slate-300 bg-white group-hover:border-blue-400"
-                              }`}
-                            >
-                              {checked && (
-                                <span className="h-2.5 w-2.5 rounded-full bg-white" />
-                              )}
-                            </span>
-                            <span
-                              className={`text-center text-xs ${
-                                checked
-                                  ? "font-semibold text-blue-800"
-                                  : "font-normal text-slate-600"
+                              className={`text-xs font-normal ${
+                                checked ? "text-blue-700" : "text-slate-800"
                               }`}
                             >
                               {optLabel}
                             </span>
-                          </button>
+                            <span
+                              className={`relative flex h-6 w-6 items-center justify-center rounded-full border-2 transition-all sm:h-7 sm:w-7 ${
+                                checked
+                                  ? "border-blue-600 bg-blue-600 shadow-xs ring-2 ring-blue-100"
+                                  : "border-slate-400 bg-white group-hover:border-blue-500 group-hover:bg-blue-50/50"
+                              }`}
+                            >
+                              <input
+                                type="radio"
+                                name={`scale-${q.id}`}
+                                value={opt.id}
+                                checked={checked}
+                                onChange={() =>
+                                  upsertAnswer({
+                                    ...val,
+                                    selectedOptionIds: [opt.id],
+                                  })
+                                }
+                                className="sr-only"
+                              />
+                              <span
+                                className={`h-2 w-2 rounded-full transition-transform sm:h-2.5 sm:w-2.5 ${
+                                  checked
+                                    ? "scale-100 bg-white"
+                                    : "scale-0 bg-transparent"
+                                }`}
+                              />
+                            </span>
+                          </label>
                         );
                       })}
                     </div>

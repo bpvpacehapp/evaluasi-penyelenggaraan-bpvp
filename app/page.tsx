@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ClipboardList, Lock, RefreshCw } from "lucide-react";
 import {
   InstructorSectionStep,
   type InstructorDraftAnswer,
@@ -21,6 +22,8 @@ import type { RawAnswerInput } from "@/lib/validation";
 
 export default function HomePage() {
   const [config, setConfig] = useState<EvaluasiConfigPayload>({
+    isFormAktif: true,
+    durasiHariSebelumSelesai: 5,
     durasiHariSetelahSelesai: 5,
     activePakets: [],
     programs: [],
@@ -232,26 +235,88 @@ export default function HomePage() {
     scrollToTop();
   };
 
+  const hasAnyQuestionsConfigured = useMemo(() => {
+    return config.activePakets.some(
+      (pk) =>
+        pk.sections.PENDAFTARAN.length +
+          pk.sections.PROGRAM.length +
+          pk.sections.INSTRUKTUR.length +
+          pk.sections.PENYELENGGARAAN.length >
+        0
+    );
+  }, [config.activePakets]);
+
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-2xl flex-col px-3.5 py-5 sm:px-6 sm:py-8">
-      <header className="mb-5 text-center">
-        <p className="text-xs font-semibold tracking-wider text-blue-700 uppercase">
-          BPVP Banda Aceh
+    <main className="mx-auto flex min-h-screen w-full max-w-2xl flex-col px-3 py-5 sm:px-6 sm:py-8 md:max-w-3xl">
+      <header className="mb-4 rounded-2xl bg-gradient-to-r from-blue-800 to-blue-700 p-4 text-white shadow-sm sm:p-5">
+        <p className="text-[11px] font-semibold tracking-wider text-blue-100 uppercase">
+          Balai Pelatihan Vokasi dan Produktivitas Banda Aceh
         </p>
-        <h1 className="mt-1 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+        <h1 className="mt-1 text-base font-bold leading-snug sm:text-xl">
           Evaluasi Penyelenggaraan Pelatihan Vokasi
         </h1>
       </header>
 
-      <section className="mb-4 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xs sm:p-4">
-        <StepIndicator steps={flowSteps} currentStep={step} />
-      </section>
+      {!loading && !loadError && !config.isFormAktif ? (
+        <section className="flex-1 rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm sm:p-10">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 text-amber-700">
+            <Lock className="h-7 w-7" />
+          </div>
+          <h2 className="mt-4 text-lg font-bold text-slate-900 sm:text-xl">
+            Evaluasi Pelatihan Belum Dibuka
+          </h2>
+          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-600">
+            Saat ini formulir Evaluasi Penyelenggaraan Pelatihan Vokasi sedang
+            belum dibuka atau dinonaktifkan sementara oleh panitia BPVP Banda
+            Aceh. Silakan kembali sesuai jadwal yang diinformasikan.
+          </p>
+          <div className="mt-6">
+            <button
+              type="button"
+              onClick={() => void loadConfig()}
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+            >
+              <RefreshCw className="h-4 w-4" />
+              <span>Muat Ulang Status</span>
+            </button>
+          </div>
+        </section>
+      ) : !loading && !loadError && !hasAnyQuestionsConfigured ? (
+        <section className="flex-1 rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm sm:p-10">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-blue-100 text-blue-700">
+            <ClipboardList className="h-7 w-7" />
+          </div>
+          <h2 className="mt-4 text-lg font-bold text-slate-900 sm:text-xl">
+            Belum Ada Soal Evaluasi
+          </h2>
+          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-600">
+            Belum ada soal evaluasi yang disiapkan atau diaktifkan untuk diisi
+            saat ini. Silakan hubungi administrasi atau mentor pelatihan untuk
+            informasi lebih lanjut.
+          </p>
+          <div className="mt-6">
+            <button
+              type="button"
+              onClick={() => void loadConfig()}
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+            >
+              <RefreshCw className="h-4 w-4" />
+              <span>Muat Ulang Halaman</span>
+            </button>
+          </div>
+        </section>
+      ) : (
+        <>
+          <section className="mb-4 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xs sm:p-4">
+            <StepIndicator steps={flowSteps} currentStep={step} />
+          </section>
 
-      <section className="flex-1 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-        {step === "pelatihan" && (
-          <TrainingStep
-            durasiHariSetelahSelesai={config.durasiHariSetelahSelesai}
-            programs={config.programs}
+          <section className="flex-1 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+            {step === "pelatihan" && (
+              <TrainingStep
+                durasiHariSebelumSelesai={config.durasiHariSebelumSelesai}
+                durasiHariSetelahSelesai={config.durasiHariSetelahSelesai}
+                programs={config.programs}
             activePakets={config.activePakets}
             loading={loading}
             error={loadError}
@@ -355,7 +420,9 @@ export default function HomePage() {
         {step === "selesai" && successResult && (
           <SuccessStep result={successResult} onRestart={handleRestart} />
         )}
-      </section>
+          </section>
+        </>
+      )}
 
       <footer className="mt-5 text-center text-[11px] text-slate-500">
         &copy; {new Date().getFullYear()} BPVP Banda Aceh &bull; Evaluasi

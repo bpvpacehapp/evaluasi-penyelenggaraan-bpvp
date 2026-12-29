@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   ClipboardCheck,
   Clock,
+  Info,
   Lock,
   MapPin,
   RefreshCw,
@@ -23,6 +24,7 @@ import type {
 } from "@/lib/types";
 
 interface TrainingStepProps {
+  durasiHariSebelumSelesai: number;
   durasiHariSetelahSelesai: number;
   programs: EvaluasiProgramItem[];
   activePakets: EvaluasiPaketSoalItem[];
@@ -49,6 +51,7 @@ function formatDateId(dateOnly: string | null | undefined): string {
 }
 
 export function TrainingStep({
+  durasiHariSebelumSelesai,
   durasiHariSetelahSelesai,
   programs,
   activePakets,
@@ -109,7 +112,7 @@ export function TrainingStep({
           p.statusEvaluasi === "DIBUKA"
             ? "Evaluasi Dibuka"
             : p.statusEvaluasi === "BELUM_SELESAI"
-              ? "Belum Selesai"
+              ? "Belum Dibuka"
               : "Ditutup",
         sublabel: `${p.namaLokasi} • Selesai ${formatDateId(p.tglSelesaiPelatihan)}`,
       }));
@@ -162,17 +165,27 @@ export function TrainingStep({
 
   return (
     <div className="space-y-5">
-      <div className="rounded-xl border border-blue-100 bg-blue-50/70 p-4 text-sm text-slate-700">
-        <p className="font-semibold text-blue-950">
-          Evaluasi Penyelenggaraan Pelatihan Vokasi
-        </p>
-        <p className="mt-1 leading-relaxed text-slate-700">
-          Silakan pilih paket dan program pelatihan yang Anda ikuti. Formulir
-          evaluasi dibuka mulai <strong>H+1</strong> hingga{" "}
-          <strong>H+{durasiHariSetelahSelesai}</strong> hari setelah tanggal
-          selesai program pelatihan. Respon Anda bersifat anonim dan digunakan
-          untuk peningkatan mutu pelatihan BPVP Banda Aceh.
-        </p>
+      {/* Papan Informasi (selaras dengan Survei & Daftar Ulang) */}
+      <div className="rounded-2xl border border-blue-200 bg-blue-50/70 p-4 sm:p-5">
+        <div className="flex items-start gap-3">
+          <Info className="mt-0.5 h-5 w-5 shrink-0 text-blue-700" />
+          <div className="space-y-2 text-sm leading-relaxed text-slate-800">
+            <h2 className="text-base font-bold text-slate-900">
+              Instrumen Evaluasi Penyelenggaraan Pelatihan Vokasi
+            </h2>
+            <p>
+              Silakan pilih paket dan program pelatihan yang Anda ikuti.
+              Formulir evaluasi dibuka mulai{" "}
+              <strong>H-{durasiHariSebelumSelesai}</strong> hari sebelum hingga{" "}
+              <strong>H+{durasiHariSetelahSelesai}</strong> hari setelah
+              tanggal selesai program pelatihan.
+            </p>
+            <p className="text-xs text-slate-700 sm:text-sm">
+              Respon Anda bersifat anonim dan digunakan untuk evaluasi serta
+              peningkatan kualitas pelatihan di BPVP Banda Aceh.
+            </p>
+          </div>
+        </div>
       </div>
 
       {error && (
@@ -255,7 +268,7 @@ export function TrainingStep({
                 ) : selectedProgram.statusEvaluasi === "BELUM_SELESAI" ? (
                   <>
                     <Clock className="h-4 w-4 shrink-0 text-amber-600" />
-                    <span>Program Belum Selesai</span>
+                    <span>Evaluasi Belum Dibuka</span>
                   </>
                 ) : (
                   <>
@@ -270,11 +283,13 @@ export function TrainingStep({
                       selectedProgram.evaluasiMulai
                     )} s.d. ${formatDateId(selectedProgram.evaluasiAkhir)}.`
                   : selectedProgram.statusEvaluasi === "BELUM_SELESAI"
-                    ? `Program pelatihan berakhir pada ${formatDateId(
+                    ? `Program pelatihan dijadwalkan selesai pada ${formatDateId(
                         selectedProgram.tglSelesaiPelatihan
-                      )}. Evaluasi baru akan dibuka mulai H+1 (${formatDateId(
+                      )}. Evaluasi baru dibuka mulai ${formatDateId(
                         selectedProgram.evaluasiMulai
-                      )}) s.d. ${formatDateId(selectedProgram.evaluasiAkhir)}.`
+                      )} (H-${durasiHariSebelumSelesai}) s.d. ${formatDateId(
+                        selectedProgram.evaluasiAkhir
+                      )} (H+${durasiHariSetelahSelesai}).`
                     : `Masa pengisian evaluasi (${formatDateId(
                         selectedProgram.evaluasiMulai
                       )} s.d. ${formatDateId(
@@ -353,7 +368,7 @@ export function TrainingStep({
           type="button"
           disabled={!canProceed}
           onClick={onNext}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-6 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 sm:w-auto"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
         >
           <span>Mulai Evaluasi</span>
           <ArrowRight className="h-4 w-4" />

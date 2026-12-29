@@ -31,6 +31,17 @@ export async function POST(req: NextRequest) {
     }
 
     const config = await getEvaluasiConfig();
+    if (!config.isFormAktif) {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            "Form evaluasi penyelenggaraan pelatihan sedang dinonaktifkan / belum dibuka.",
+        },
+        { status: 403 }
+      );
+    }
+
     const paketSoal = config.activePakets.find(
       (p) => p.id === parsed.data.evaluasiPaketId
     );

@@ -17,13 +17,22 @@ import type {
 
 const CONFIG_ROW_ID = "active_config";
 
-export async function getEvaluasiConfig(): Promise<EvaluasiConfigPayload> {
+async function getActiveD1Database() {
+  const target = (process.env.EVALUASI_TARGET || "").trim().toLowerCase();
+  if (target === "local") {
+    return null;
+  }
   const cf = await getCloudflareBindings();
+  return cf?.DB ?? null;
+}
+
+export async function getEvaluasiConfig(): Promise<EvaluasiConfigPayload> {
+  const d1 = await getActiveD1Database();
   let rawJson = "";
 
-  if (cf?.DB) {
-    await ensureD1EvaluasiTables(cf.DB);
-    const row = await cf.DB.prepare(
+  if (d1) {
+    await ensureD1EvaluasiTables(d1);
+    const row = await d1.prepare(
       "SELECT payload_json FROM evaluasi_configs WHERE id = ?1 LIMIT 1"
     )
       .bind(CONFIG_ROW_ID)
@@ -39,6 +48,8 @@ export async function getEvaluasiConfig(): Promise<EvaluasiConfigPayload> {
 
   if (!rawJson) {
     return {
+      isFormAktif: true,
+      durasiHariSebelumSelesai: 5,
       durasiHariSetelahSelesai: 5,
       activePakets: [],
       programs: [],
@@ -46,12 +57,29 @@ export async function getEvaluasiConfig(): Promise<EvaluasiConfigPayload> {
     };
   }
 
-  const parsed = JSON.parse(rawJson) as EvaluasiConfigPayload;
-  const durasi = Math.max(1, Number(parsed.durasiHariSetelahSelesai || 5));
+  const parsed = JSON.parse(rawJson) as Partial<EvaluasiConfigPayload>;
+  const isFormAktif = parsed.isFormAktif !== false;
+  const durasiSebelum = Math.max(
+    0,
+    Number.isFinite(Number(parsed.durasiHariSebelumSelesai))
+      ? Number(parsed.durasiHariSebelumSelesai)
+      : 5
+  );
+  const durasiSetelah = Math.max(
+    0,
+    Number.isFinite(Number(parsed.durasiHariSetelahSelesai))
+      ? Number(parsed.durasiHariSetelahSelesai)
+      : 5
+  );
   const todayWib = getTodayWibDateStr();
 
   const programs: EvaluasiProgramItem[] = (parsed.programs ?? []).map((p) => {
-    const win = computeEvaluasiWindow(p.tglSelesaiPelatihan, durasi, todayWib);
+    const win = computeEvaluasiWindow(
+      p.tglSelesaiPelatihan,
+      durasiSetelah,
+      todayWib,
+      durasiSebelum
+    );
     return {
       ...p,
       ...win,
@@ -59,7 +87,9 @@ export async function getEvaluasiConfig(): Promise<EvaluasiConfigPayload> {
   });
 
   return {
-    durasiHariSetelahSelesai: durasi,
+    isFormAktif,
+    durasiHariSebelumSelesai: durasiSebelum,
+    durasiHariSetelahSelesai: durasiSetelah,
     activePakets: parsed.activePakets ?? [],
     programs,
     syncedAt: parsed.syncedAt ?? "",
@@ -69,13 +99,13 @@ export async function getEvaluasiConfig(): Promise<EvaluasiConfigPayload> {
 export async function saveEvaluasiConfig(
   payload: EvaluasiConfigPayload
 ): Promise<void> {
-  const cf = await getCloudflareBindings();
+  const d1 = await getActiveD1Database();
   const serialized = JSON.stringify(payload);
   const nowIso = new Date().toISOString();
 
-  if (cf?.DB) {
-    await ensureD1EvaluasiTables(cf.DB);
-    await cf.DB.prepare(
+  if (d1) {
+    await ensureD1EvaluasiTables(d1);
+    await d1.prepare(
       `INSERT INTO evaluasi_configs (id, payload_json, updated_at)
        VALUES (?1, ?2, ?3)
        ON CONFLICT(id) DO UPDATE SET
@@ -109,17 +139,17 @@ export interface PersistEvaluasiInput {
 export async function saveEvaluasiSubmission(
   input: PersistEvaluasiInput
 ): Promise<EvaluasiSubmissionSuccess> {
-  const cf = await getCloudflareBindings();
+  const d1 = await getActiveD1Database();
   const target = (process.env.EVALUASI_TARGET || "local").trim().toLowerCase();
 
-  if (cf?.DB || target === "cloudflare") {
-    if (!cf?.DB) {
+  if (d1 || target === "cloudflare") {
+    if (!d1) {
       throw new Error("Binding Cloudflare D1 (DB) belum tersedia.");
     }
-    await ensureD1EvaluasiTables(cf.DB);
+    await ensureD1EvaluasiTables(d1);
 
     if (input.idempotencyKey) {
-      const existing = await cf.DB.prepare(
+      const existing = await d1.prepare(
         `SELECT evaluasi_paket_nama, nama_paket, nama_program_lengkap, nama_lokasi, created_at
          FROM evaluasi_submissions WHERE idempotency_key = ?1 LIMIT 1`
       )
@@ -146,7 +176,7 @@ export async function saveEvaluasiSubmission(
     const id = crypto.randomUUID();
     const nowIso = new Date().toISOString();
 
-    await cf.DB.prepare(
+    await d1.prepare(
       `INSERT INTO evaluasi_submissions (
         id, evaluasi_paket_id, evaluasi_paket_nama,
         paket_id, paket_pelatihan_program_id,
@@ -259,10 +289,10 @@ export async function listEvaluasiSubmissions(filters: {
   const { paketId, paketPelatihanProgramId, evaluasiPaketId, page, limit } =
     filters;
   const skip = (page - 1) * limit;
-  const cf = await getCloudflareBindings();
+  const d1 = await getActiveD1Database();
 
-  if (cf?.DB) {
-    await ensureD1EvaluasiTables(cf.DB);
+  if (d1) {
+    await ensureD1EvaluasiTables(d1);
 
     const conditions: string[] = [];
     const params: unknown[] = [];
@@ -283,7 +313,7 @@ export async function listEvaluasiSubmissions(filters: {
     const whereSql =
       conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
 
-    const countRow = await cf.DB.prepare(
+    const countRow = await d1.prepare(
       `SELECT COUNT(*) as total FROM evaluasi_submissions ${whereSql}`
     )
       .bind(...params)
@@ -291,7 +321,7 @@ export async function listEvaluasiSubmissions(filters: {
     const total = Number(countRow?.total ?? 0);
 
     const listParams = [...params, limit, skip];
-    const { results } = await cf.DB.prepare(
+    const { results } = await d1.prepare(
       `SELECT * FROM evaluasi_submissions ${whereSql}
        ORDER BY created_at DESC
        LIMIT ?${params.length + 1} OFFSET ?${params.length + 2}`

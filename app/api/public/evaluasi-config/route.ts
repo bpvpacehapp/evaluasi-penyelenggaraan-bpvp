@@ -25,8 +25,13 @@ export async function PUT(req: NextRequest) {
     }
 
     const payload: EvaluasiConfigPayload = {
+      isFormAktif: body.isFormAktif !== false,
+      durasiHariSebelumSelesai:
+        typeof body.durasiHariSebelumSelesai === "number"
+          ? Math.max(0, Math.floor(body.durasiHariSebelumSelesai))
+          : 5,
       durasiHariSetelahSelesai: Math.max(
-        1,
+        0,
         Math.floor(body.durasiHariSetelahSelesai)
       ),
       activePakets: body.activePakets,

@@ -108,7 +108,7 @@ export function InstructorSectionStep({
 
   return (
     <div className="space-y-5">
-      <div className="rounded-2xl border border-blue-200 bg-blue-50/70 p-4">
+      <div className="rounded-2xl border border-blue-200 bg-blue-50/70 p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center rounded-full bg-blue-700 px-3 py-0.5 text-xs font-semibold text-white">
             Instruktur {activeIdx + 1} dari {instrukturs.length}
@@ -117,10 +117,10 @@ export function InstructorSectionStep({
             {peranLabel}
           </span>
         </div>
-        <h3 className="mt-2.5 text-base font-bold text-slate-900 sm:text-lg">
+        <h3 className="mt-2.5 text-base font-semibold text-slate-900 sm:text-lg">
           {currentInstructor.nama}
         </h3>
-        <p className="mt-1 text-xs text-slate-600">
+        <p className="mt-1 text-xs text-slate-700 sm:text-sm">
           Mohon konfirmasi terlebih dahulu apakah instruktur di atas mengajar di
           kelas Anda.
         </p>
@@ -132,10 +132,10 @@ export function InstructorSectionStep({
               setTeachingError(null);
               updateCurrentDraft({ mengajar: true });
             }}
-            className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm transition ${
+            className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3.5 py-3 text-left text-sm transition ${
               currentDraft.mengajar === true
-                ? "border-blue-600 bg-white font-semibold text-blue-900 shadow-xs ring-2 ring-blue-100"
-                : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                ? "border-blue-600 bg-white text-blue-900 ring-2 ring-blue-100"
+                : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
             }`}
           >
             <UserCheck
@@ -146,7 +146,7 @@ export function InstructorSectionStep({
               }`}
             />
             <div>
-              <div>Ya, Mengajar</div>
+              <div className="font-medium">Ya, Mengajar</div>
               <div className="text-xs font-normal text-slate-500">
                 Isi evaluasi untuk instruktur ini
               </div>
@@ -159,10 +159,10 @@ export function InstructorSectionStep({
               setTeachingError(null);
               updateCurrentDraft({ mengajar: false, answers: [] });
             }}
-            className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm transition ${
+            className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3.5 py-3 text-left text-sm transition ${
               currentDraft.mengajar === false
-                ? "border-amber-600 bg-white font-semibold text-amber-900 shadow-xs ring-2 ring-amber-100"
-                : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                ? "border-amber-600 bg-white text-amber-950 ring-2 ring-amber-100"
+                : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
             }`}
           >
             <UserX
@@ -173,7 +173,7 @@ export function InstructorSectionStep({
               }`}
             />
             <div>
-              <div>Tidak Mengajar</div>
+              <div className="font-medium">Tidak Mengajar</div>
               <div className="text-xs font-normal text-slate-500">
                 Lewati evaluasi instruktur ini
               </div>

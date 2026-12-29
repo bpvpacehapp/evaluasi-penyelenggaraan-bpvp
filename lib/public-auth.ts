@@ -71,7 +71,8 @@ export function formatDateTimeWibDdMmYyyy(date: Date): string {
 export function computeEvaluasiWindow(
   tglSelesaiPelatihan: string | null | undefined,
   durasiHariSetelahSelesai: number,
-  todayWib: string = getTodayWibDateStr()
+  todayWib: string = getTodayWibDateStr(),
+  durasiHariSebelumSelesai = 5
 ): {
   evaluasiMulai: string | null;
   evaluasiAkhir: string | null;
@@ -87,9 +88,10 @@ export function computeEvaluasiWindow(
     };
   }
 
-  const days = Math.max(1, Math.floor(durasiHariSetelahSelesai || 5));
-  const evaluasiMulai = addDaysDateOnly(tglSelesaiPelatihan, 1);
-  const evaluasiAkhir = addDaysDateOnly(tglSelesaiPelatihan, days);
+  const before = Math.max(0, Math.floor(durasiHariSebelumSelesai ?? 5));
+  const after = Math.max(0, Math.floor(durasiHariSetelahSelesai ?? 5));
+  const evaluasiMulai = addDaysDateOnly(tglSelesaiPelatihan, -before);
+  const evaluasiAkhir = addDaysDateOnly(tglSelesaiPelatihan, after);
 
   if (todayWib < evaluasiMulai) {
     return {
